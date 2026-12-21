@@ -14,13 +14,13 @@ A macOS fork of [Sony-PMCA-RE](https://github.com/ma1co/Sony-PMCA-RE) — a desk
 - **Bundled libusb 1.0.27** — no need to install libusb separately for MTP / app installation / tweak mode.
 - **Ready-to-use DMG** — includes an `Applications` shortcut for drag-and-drop installation.
 
-Prebuilt DMG: see [Releases](https://github.com/White8818/Sony-PMCA-RE/releases).
+Prebuilt DMG: [Sony-PMCA-Helper-v0.19.dmg](https://github.com/White8818/Sony-PMCA-RE/releases/download/v0.19/Sony-PMCA-Helper-v0.19.dmg) (all builds: [Releases](https://github.com/White8818/Sony-PMCA-RE/releases)).
 
 > The current prebuilt app is **x86_64 only** (Intel Macs). On Apple Silicon it runs under Rosetta 2 after installing it (`softwareupdate --install-rosetta --agree-to-license`). A native arm64 build can be produced by rebuilding on an Apple Silicon Mac.
 
 ## Download & install (macOS)
 
-1. Download `索尼 PMCA 助手-v0.19.dmg` from [Releases](https://github.com/White8818/Sony-PMCA-RE/releases).
+1. Download [Sony-PMCA-Helper-v0.19.dmg](https://github.com/White8818/Sony-PMCA-RE/releases/download/v0.19/Sony-PMCA-Helper-v0.19.dmg) (18 MB, x86_64) — or pick it from [Releases](https://github.com/White8818/Sony-PMCA-RE/releases).
 2. Open the DMG and drag `索尼 PMCA 助手.app` into `Applications`.
 3. If Gatekeeper blocks the first launch, right-click → **Open**, or run:
 

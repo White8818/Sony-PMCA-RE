@@ -14,13 +14,13 @@
 - **内置 libusb 1.0.27** —— MTP / 应用安装 / 功能增强等 USB 功能开箱可用，无需单独安装 libusb。
 - **可直接安装的 DMG** —— 内含 `Applications` 快捷方式，拖拽即可安装。
 
-成品 DMG 下载：[Releases](https://github.com/White8818/Sony-PMCA-RE/releases)。
+成品 DMG 下载：[Sony-PMCA-Helper-v0.19.dmg](https://github.com/White8818/Sony-PMCA-RE/releases/download/v0.19/Sony-PMCA-Helper-v0.19.dmg)（历史版本：[Releases](https://github.com/White8818/Sony-PMCA-RE/releases)）。
 
 > 当前预编译版本仅支持 **x86_64**（Intel Mac）。Apple Silicon 机型安装 Rosetta 2 后可转译运行（`softwareupdate --install-rosetta --agree-to-license`）；如需原生 arm64 版本，可在 M 芯片 Mac 上按下方步骤重新构建。
 
 ## 下载与安装（macOS）
 
-1. 从 [Releases](https://github.com/White8818/Sony-PMCA-RE/releases) 下载 `索尼 PMCA 助手-v0.19.dmg`。
+1. 下载 [Sony-PMCA-Helper-v0.19.dmg](https://github.com/White8818/Sony-PMCA-RE/releases/download/v0.19/Sony-PMCA-Helper-v0.19.dmg)（18 MB，x86_64），或从 [Releases](https://github.com/White8818/Sony-PMCA-RE/releases) 页面下载。
 2. 打开 DMG，将 `索尼 PMCA 助手.app` 拖入 `Applications`。
 3. 首次打开若被 Gatekeeper 拦截，右键 → 打开，或执行：
 
