@@ -32,6 +32,32 @@ def printStatus(status):
 
 
 appListCache = None
+
+
+class _LocalAppList(object):
+ """Serves a yaml file bundled with the app to AppStore"""
+ def __init__(self, path):
+  self.path = path
+
+ def getFile(self, branch, filename):
+  with open(self.path, 'rb') as f:
+   return f.read()
+
+
+def _loadExtraApps():
+ """Apps shipped in extra-apps.yaml, merged into the online list"""
+ if not config.extraAppListFile:
+  return {}
+ path = os.path.join(scriptRoot, config.extraAppListFile)
+ if not os.path.exists(path):
+  return {}
+ try:
+  return appstore.AppStore(_LocalAppList(path)).apps
+ except Exception:
+  print('警告：附加应用列表加载失败：%s' % path)
+  return {}
+
+
 def listApps(enableCache=False):
  global appListCache
  appStoreRepo = appstore.GithubApi(config.githubAppListUser, config.githubAppListRepo)
@@ -39,6 +65,9 @@ def listApps(enableCache=False):
  if not appListCache or not enableCache:
   print('正在加载应用列表')
   apps = appstore.AppStore(appStoreRepo).apps
+  apps = dict(apps)
+  for package, app in _loadExtraApps().items():
+   apps.setdefault(package, app)
   print('找到 %d 个应用' % len(apps))
   appListCache = apps
  return appListCache

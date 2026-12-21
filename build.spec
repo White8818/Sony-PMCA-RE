@@ -22,7 +22,7 @@ binaries = []
 libusbPath = os.environ.get('PMCA_LIBUSB')
 if libusbPath and os.path.exists(libusbPath):
  binaries.append((libusbPath, '.'))
-a = Analysis([input], excludes=excludes, datas=[('certs/*', 'certs')], binaries=binaries)
+a = Analysis([input], excludes=excludes, datas=[('certs/*', 'certs'), ('extra-apps.yaml', '.')], binaries=binaries)
 a.datas = [d for d in a.datas if not (d[0].startswith('certifi') and not d[0].endswith('cacert.pem'))]
 a.datas += Tree('updatershell/fdat', 'updatershell/fdat')
 

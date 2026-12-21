@@ -1,0 +1,12 @@
+---
+package: com.voxivoid.recipelab
+name: Recipe Lab
+author: André Domingues (voxivoid)
+desc: 胶片模拟与相机色彩配方，可直接保存在相机内
+homepage: https://recipelab.io
+release:
+  type: github
+  user: voxivoid
+  repo: recipe-lab-sony-pmca
+  # 该仓库同时发布 branch-*/dev 测试构建，这里只取正式版本（v1.x.x）
+  tag_prefix: v

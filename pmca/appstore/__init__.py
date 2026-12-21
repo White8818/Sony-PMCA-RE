@@ -47,7 +47,15 @@ class App(object):
  def _loadRelease(self):
   release = self.dict.get('release', {})
   if release.get('type') == 'github' and 'user' in release and 'repo' in release:
+   tag = release.get('tag')
+   tagPrefix = release.get('tag_prefix')
    for dict in GithubApi(release['user'], release['repo']).getReleases():
+    tagName = dict.get('tag_name') or ''
+    # Optional filters, used to skip branch/test builds of repos that publish those
+    if tag and tagName != tag:
+     continue
+    if tagPrefix and not tagName.startswith(tagPrefix):
+     continue
     asset = self._findGithubAsset(dict.get('assets', []))
     if asset:
      return {
