@@ -70,6 +70,10 @@ def listApps(enableCache=False):
    apps.setdefault(package, app)
   for package in config.excludedAppPackages:
    apps.pop(package, None)
+  for package, app in apps.items():
+   zhName = config.appChineseNames.get(package)
+   if zhName and zhName not in (app.name or ''):
+    app.dict['name'] = '%s（%s）' % (app.name, zhName)
   print('找到 %d 个应用' % len(apps))
   appListCache = apps
  return appListCache
