@@ -12,6 +12,7 @@
 - **完整简体中文汉化** —— 标签页、按钮、功能增强项、文件选择框和日志提示均已翻译为中文。
 - **新名称与新图标** —— 应用名改为「索尼 PMCA 助手」，图标为相机 + USB-C 数据传输主题。
 - **内置 libusb 1.0.27** —— MTP / 应用安装 / 功能增强等 USB 功能开箱可用，无需单独安装 libusb。
+- **修复 macOS 下无法访问相机（v0.20）** —— 打开设备时调用的 `detach_kernel_driver()` 在 libusb 的 darwin 后端上会返回 `LIBUSB_ERROR_ACCESS`（`[Errno 13] Access denied`），导致「获取相机信息」和安装应用全部失败。macOS 本来就没有需要卸载的内核驱动，现已在该平台跳过这一步，相机信息读取与应用安装恢复正常。
 - **单进程打包（v0.20）** —— 旧版用 PyInstaller *onefile* 模式，每次启动都要把约 350 个文件解压到临时目录，并跑一个 bootloader 父进程 + GUI 子进程，导致 Dock 图标闪两下、窗口要等一秒多才出现。现已改为 *onedir* 模式：只有一个进程、不再解压临时文件、窗口瞬时打开，也不会在 `/var/folders` 里留下 `_MEIxxxx` 垃圾目录。
 - **可直接安装的 DMG** —— 内含 `Applications` 快捷方式，拖拽即可安装。
 
@@ -59,7 +60,8 @@ python -OO -m PyInstaller --noconfirm --clean pmca-gui.spec
 | `pmca-gui.py` | 界面汉化、新的窗口标题 |
 | `pmca/commands/usb.py` | 日志与状态提示汉化 |
 | `pmca/platform/tweaks.py`、`pmca/platform/__init__.py` | 功能增强项名称与状态文字汉化 |
-| `pmca/usb/driver/generic/libusb.py` | 打包运行时优先加载内置的 `libusb-1.0.0.dylib` |
+| `pmca/usb/driver/generic/libusb.py` | macOS 下跳过 `detach_kernel_driver()`（修复 `Access denied`）；打包运行时优先加载内置的 `libusb-1.0.0.dylib` |
+| `pmca/commands/usb.py` | 「未安装原生驱动」提示改为更准确的说明（仅旧版大容量存储组件需要） |
 | `icon.icns`、`icon.png` | 新应用图标 |
 
 ## 原有功能说明

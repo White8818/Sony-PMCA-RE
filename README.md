@@ -12,6 +12,7 @@ A macOS fork of [Sony-PMCA-RE](https://github.com/ma1co/Sony-PMCA-RE) — a desk
 - **Full Simplified Chinese localization** — tabs, buttons, tweaks list, file dialogs and log messages are translated.
 - **New name and icon** — the app is named「索尼 PMCA 助手」, with a custom camera + USB-C transfer icon.
 - **Bundled libusb 1.0.27** — no need to install libusb separately for MTP / app installation / tweak mode.
+- **macOS USB access fixed (v0.20)** — opening the camera called `detach_kernel_driver()`, which libusb's darwin backend now implements and fails with `LIBUSB_ERROR_ACCESS` (`[Errno 13] Access denied`), aborting every "Camera info" / install attempt. Detaching is now skipped on macOS (there is no kernel driver to detach there), so camera info and app installation work again.
 - **Single-process packaging (v0.20)** — earlier builds used PyInstaller *onefile*, which unpacked ~350 files into a temp folder on every launch and ran a bootloader parent plus a GUI child process. That made the Dock icon flash twice and the window appear a second late. The app is now built in *onedir* mode: one process, no temp unpacking, instant window, and no leftover `_MEIxxxx` folders in `/var/folders`.
 - **Ready-to-use DMG** — includes an `Applications` shortcut for drag-and-drop installation.
 
@@ -60,7 +61,8 @@ The DMG is written to the PyInstaller `dist/` directory.
 | `pmca-gui.py` | Chinese UI, new window title |
 | `pmca/commands/usb.py` | Chinese log / status messages |
 | `pmca/platform/tweaks.py`, `pmca/platform/__init__.py` | Chinese tweak names and status strings |
-| `pmca/usb/driver/generic/libusb.py` | Prefer the bundled `libusb-1.0.0.dylib` in frozen builds |
+| `pmca/usb/driver/generic/libusb.py` | Skip `detach_kernel_driver()` on macOS (fixes `Access denied`); prefer the bundled `libusb-1.0.0.dylib` in frozen builds |
+| `pmca/commands/usb.py` | Clearer wording for the missing Sony kext (MSC-only) message |
 | `icon.icns`, `icon.png` | New application icon |
 
 ## Original features

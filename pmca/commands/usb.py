@@ -150,7 +150,7 @@ def importDriver(driverName=None):
    if isMscDriverAvailable():
     from ..usb.driver.osx import MscContext
    else:
-    print('未安装原生驱动')
+    print('未检测到索尼专用内核扩展（仅旧版大容量存储组件需要），将使用 libusb 驱动')
   else:
    print('没有可用的原生驱动')
  elif driverName == 'qemu':

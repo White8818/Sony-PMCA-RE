@@ -94,10 +94,17 @@ class UsbBackend(BaseUsbBackend):
   return self.dev.get_active_configuration()[(0, 0)]
 
  def reset(self):
+  # macOS has no USB kernel driver to detach, but libusb's darwin backend
+  # implements the detach call anyway and fails it with LIBUSB_ERROR_ACCESS
+  # (errno 13), which aborted every device setup with "Access denied".
+  if sys.platform == 'darwin':
+   return
   try:
    if self.dev.is_kernel_driver_active(0):
     self.dev.detach_kernel_driver(0)
   except NotImplementedError:
+   pass
+  except usb.core.USBError:
    pass
 
  def clearHalt(self, ep):
