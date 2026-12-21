@@ -37,9 +37,9 @@ def listApps(enableCache=False):
  appStoreRepo = appstore.GithubApi(config.githubAppListUser, config.githubAppListRepo)
 
  if not appListCache or not enableCache:
-  print('Loading app list')
+  print('正在加载应用列表')
   apps = appstore.AppStore(appStoreRepo).apps
-  print('Found %d apps' % len(apps))
+  print('找到 %d 个应用' % len(apps))
   appListCache = apps
  return appListCache
 
@@ -52,23 +52,23 @@ def installApp(dev, apkFile=None, appPackage=None, outFile=None):
   if apkFile:
    apkData = apkFile.read()
   elif appPackage:
-   print('Downloading apk')
+   print('正在下载 APK')
    apps = listApps(True)
    if appPackage not in apps:
     raise Exception('Unknown app: %s' % appPackage)
    apkData = apps[appPackage].release.asset
 
   if apkData:
-   print('Analyzing apk')
+   print('正在分析 APK')
    print('')
    checkApk(io.BytesIO(apkData))
    print('')
    server.setApk(apkData)
 
-  print('Starting task')
+  print('正在启动任务')
   xpdData = server.getXpd()
 
-  print('Starting communication')
+  print('正在建立通信')
   # Point the camera to the web api
   result = installer.install(SonyAppInstallCamera(dev), *server.server_address, xpdData, printStatus)
   if result.code != 0:
@@ -76,10 +76,10 @@ def installApp(dev, apkFile=None, appPackage=None, outFile=None):
 
   result = server.getResult()
 
-  print('Task completed successfully')
+  print('任务已成功完成')
 
   if outFile:
-   print('Writing to output file')
+   print('正在写入输出文件')
    json.dump(result, outFile, indent=2)
 
   return result
@@ -90,8 +90,8 @@ def checkApk(apkFile):
   apk = ApkParser(apkFile)
 
   props = [
-   ('Package', apk.getPackageName()),
-   ('Version', apk.getVersionName()),
+   ('包名', apk.getPackageName()),
+   ('版本', apk.getVersionName()),
   ]
   apk.getVersionCode()
   for k, v in props:
@@ -99,15 +99,15 @@ def checkApk(apkFile):
 
   sdk = apk.getMinSdkVersion()
   if sdk > 10:
-   print('Warning: This app might not be compatible with the device (minSdkVersion = %d)' % sdk)
+   print('警告：此应用可能与设备不兼容（minSdkVersion = %d）' % sdk)
 
   try:
    apk.getCert()
   except:
-   print('Warning: Cannot read apk certificate')
+   print('警告：无法读取 APK 证书')
 
  except:
-  print('Warning: Invalid apk file')
+  print('警告：无效的 APK 文件')
 
 
 class UsbDriverList(contextlib.AbstractContextManager):
@@ -150,9 +150,9 @@ def importDriver(driverName=None):
    if isMscDriverAvailable():
     from ..usb.driver.osx import MscContext
    else:
-    print('Native driver not installed')
+    print('未安装原生驱动')
   else:
-   print('No native drivers available')
+   print('没有可用的原生驱动')
  elif driverName == 'qemu':
   from ..usb.driver.generic.qemu import MscContext
   from ..usb.driver.generic.qemu import MtpContext
@@ -168,49 +168,49 @@ def importDriver(driverName=None):
   from ..usb.driver.generic.libusb import VendorSpecificContext as VendorSpecificContext2
 
  drivers = [context() for context in [MscContext, MtpContext, VendorSpecificContext, MscContext2, MtpContext2, VendorSpecificContext2] if context]
- print('Using drivers %s' % ', '.join(d.name for d in drivers))
+ print('使用的驱动：%s' % ', '.join(d.name for d in drivers))
  return UsbDriverList(*drivers)
 
 
 def listDevices(driverList, quiet=False):
  """List all Sony usb devices"""
  if not quiet:
-  print('Looking for Sony devices')
+  print('正在查找索尼设备')
  for dev, type, drv in driverList.listDevices(SONY_ID_VENDOR):
   if type == USB_CLASS_MSC:
    if not quiet:
-    print('\nQuerying mass storage device')
+    print('\n正在查询大容量存储设备')
    # Get device info
    info = MscDevice(drv).getDeviceInfo()
 
    if isSonyMscCamera(info):
     if isSonyMscUpdaterCamera(dev):
      if not quiet:
-      print('%s %s is a camera in updater mode' % (info.manufacturer, info.model))
+      print('%s %s 是处于更新器模式的相机' % (info.manufacturer, info.model))
      yield SonyMscUpdaterDevice(drv)
     else:
      if not quiet:
-      print('%s %s is a camera in mass storage mode' % (info.manufacturer, info.model))
+      print('%s %s 是处于大容量存储模式的相机' % (info.manufacturer, info.model))
      yield SonyMscExtCmdDevice(drv)
 
   elif type == USB_CLASS_PTP:
    if not quiet:
-    print('\nQuerying MTP device')
+    print('\n正在查询 MTP 设备')
    # Get device info
    info = MtpDevice(drv).getDeviceInfo()
 
    if isSonyMtpCamera(info):
     if not quiet:
-     print('%s %s is a camera in MTP mode' % (info.manufacturer, info.model))
+     print('%s %s 是处于 MTP 模式的相机' % (info.manufacturer, info.model))
     yield SonyMtpExtCmdDevice(drv)
    elif isSonyMtpAppInstallCamera(info):
     if not quiet:
-     print('%s %s is a camera in app install mode' % (info.manufacturer, info.model))
+     print('%s %s 是处于应用安装模式的相机' % (info.manufacturer, info.model))
     yield SonyMtpAppInstallDevice(drv)
 
   elif type == USB_CLASS_VENDOR_SPECIFIC:
    if isSonySenserCamera(dev):
-    print('Found a camera in service mode')
+    print('找到处于服务模式的相机')
     yield SonySenserDevice(drv)
 
   if not quiet:
@@ -221,9 +221,9 @@ def getDevice(driver):
  """Check for exactly one Sony usb device"""
  devices = list(listDevices(driver))
  if not devices:
-  print('No devices found. Please make sure that the camera is connected.')
+  print('未找到设备，请确认相机已连接。')
  elif len(devices) != 1:
-  print('Error: Too many Sony devices found. Only one camera is supported.')
+  print('错误：找到多台索尼设备，仅支持连接一台相机。')
  else:
   return devices[0]
 
@@ -237,10 +237,10 @@ def infoCommand(driverName=None):
     info = installApp(device)
     print('')
     props = [
-     ('Model', info['deviceinfo']['name']),
-     ('Product code', info['deviceinfo']['productcode']),
-     ('Serial number', info['deviceinfo']['deviceid']),
-     ('Firmware version', info['deviceinfo']['fwversion']),
+     ('型号', info['deviceinfo']['name']),
+     ('产品代码', info['deviceinfo']['productcode']),
+     ('序列号', info['deviceinfo']['deviceid']),
+     ('固件版本', info['deviceinfo']['fwversion']),
     ]
    elif isinstance(device, SonyExtCmdDevice):
     dev = SonyExtCmdCamera(device)
@@ -249,24 +249,24 @@ def infoCommand(driverName=None):
     updater.init()
     firmwareOld, firmwareNew = updater.getFirmwareVersion()
     props = [
-     ('Model', info.modelName),
-     ('Product code', info.modelCode),
-     ('Serial number', info.serial),
-     ('Firmware version', firmwareOld),
+     ('型号', info.modelName),
+     ('产品代码', info.modelCode),
+     ('序列号', info.serial),
+     ('固件版本', firmwareOld),
     ]
     try:
      lensInfo = dev.getLensInfo()
      if lensInfo.model != 0:
-      props.append(('Lens', 'Model 0x%x (Firmware %s)' % (lensInfo.model, lensInfo.version)))
+      props.append(('镜头', '型号 0x%x（固件 %s）' % (lensInfo.model, lensInfo.version)))
     except (InvalidCommandException, UnknownMscException):
      pass
     try:
      gpsInfo = dev.getGpsData()
-     props.append(('GPS Data', '%s - %s' % gpsInfo))
+     props.append(('GPS 数据', '%s - %s' % gpsInfo))
     except (InvalidCommandException, UnknownMscException):
      pass
    else:
-    print('Error: Cannot use camera in this mode. Please switch to MTP or mass storage mode.')
+    print('错误：无法在此模式下使用相机，请切换到 MTP 或大容量存储模式。')
     return
    for k, v in props:
     print('%-20s%s' % (k + ': ', v))
@@ -277,15 +277,15 @@ def installCommand(driverName=None, apkFile=None, appPackage=None, outFile=None)
  with importDriver(driverName) as driver:
   device = getDevice(driver)
   if device and isinstance(device, SonyExtCmdDevice):
-   print('Switching to app install mode')
+   print('正在切换到应用安装模式')
    try:
     SonyExtCmdCamera(device).switchToAppInstaller()
    except InvalidCommandException:
-    print('Error: This camera does not support apps. Please check the compatibility list.')
+    print('错误：此相机不支持安装应用，请查看兼容性列表。')
     return
    device = None
 
-   print('Waiting for camera to switch...')
+   print('正在等待相机切换...')
    for i in range(10):
     time.sleep(.5)
     try:
@@ -296,12 +296,12 @@ def installCommand(driverName=None, apkFile=None, appPackage=None, outFile=None)
     except:
      pass
    else:
-    print('Operation timed out. Please run this command again when your camera has connected.')
+    print('操作超时，请等待相机重新连接后再次运行本命令。')
 
   if device and isinstance(device, SonyAppInstallDevice):
    installApp(device, apkFile, appPackage, outFile)
   elif device:
-   print('Error: Cannot use camera in this mode. Please switch to MTP or mass storage mode.')
+   print('错误：无法在此模式下使用相机，请切换到 MTP 或大容量存储模式。')
 
 
 def appSelectionCommand():
@@ -312,7 +312,7 @@ def appSelectionCommand():
  if i != 0:
   pkg = apps[i - 1].package
   print('')
-  print('Installing %s' % pkg)
+  print('正在安装 %s' % pkg)
   return pkg
 
 
@@ -355,23 +355,23 @@ def updaterShellCommand(model=None, fdatFile=None, driverName=None, complete=Non
     fdat = fdatFile.read()
    else:
     if not model:
-     print('Getting device info')
+     print('正在获取设备信息')
      try:
       model = SonyExtCmdCamera(device).getCameraInfo().modelName
      except:
-      print('Error: Cannot determine camera model')
+      print('错误：无法识别相机型号')
       return
-     print('Using firmware for model %s' % model)
+     print('正在使用型号 %s 的固件' % model)
      print('')
 
     fdat = getFdat(model)
     if not fdat:
-     print('Error: Model "%s" does not support custom firmware updates. Please check the compatibility list.' % model)
+     print('错误：型号 "%s" 不支持自定义固件更新，请查看兼容性列表。' % model)
      return
 
    if not complete:
     def complete(device):
-     print('Starting updater shell...')
+     print('正在启动更新器 Shell...')
      print('')
      CameraShell(UsbPlatformBackend(device)).run()
    firmwareUpdateCommandInternal(driver, device, io.BytesIO(fdat), 0, len(fdat), complete)
@@ -379,27 +379,27 @@ def updaterShellCommand(model=None, fdatFile=None, driverName=None, complete=Non
 
 def firmwareUpdateCommandInternal(driver, device, file, offset, size, complete=None):
  if not isinstance(device, SonyUpdaterDevice) and not isinstance(device, SonyExtCmdDevice):
-  print('Error: Cannot use camera in this mode. Please switch to MTP or mass storage mode.')
+  print('错误：无法在此模式下使用相机，请切换到 MTP 或大容量存储模式。')
   return
 
  dev = SonyUpdaterCamera(device)
 
- print('Initializing firmware update')
+ print('正在初始化固件更新')
  dev.init()
  file.seek(offset)
  dev.checkGuard(file, size)
  versions = dev.getFirmwareVersion()
  if versions[1] != '9.99':
-  print('Updating from version %s to version %s' % versions)
+  print('正在从版本 %s 更新到版本 %s' % versions)
 
  if not isinstance(device, SonyUpdaterDevice):
-  print('Switching to updater mode')
+  print('正在切换到更新器模式')
   dev.switchMode()
 
   device = None
   print('')
-  print('Waiting for camera to switch...')
-  print('Please follow the instructions on the camera screen.')
+  print('正在等待相机切换...')
+  print('请按照相机屏幕上的提示操作。')
   for i in range(60):
    time.sleep(.5)
    try:
@@ -410,17 +410,17 @@ def firmwareUpdateCommandInternal(driver, device, file, offset, size, complete=N
    except:
     pass
   else:
-   print('Operation timed out. Please run this command again when your camera has connected.')
+   print('操作超时，请等待相机重新连接后再次运行本命令。')
 
   if device:
    firmwareUpdateCommandInternal(None, device, file, offset, size, complete)
 
  else:
-  print('Writing firmware')
+  print('正在写入固件')
   file.seek(offset)
   dev.writeFirmware(ProgressFile(file, size), size, complete)
   dev.complete()
-  print('Done')
+  print('完成')
 
 
 def guessFirmwareCommand(file, driverName=None):
@@ -428,18 +428,18 @@ def guessFirmwareCommand(file, driverName=None):
   device = getDevice(driver)
   if device:
    if not isinstance(device, SonyExtCmdDevice):
-    print('Error: Cannot use camera in this mode.')
+    print('错误：无法在此模式下使用相机。')
     return
 
-   print('Getting device info')
+   print('正在获取设备信息')
    model = SonyExtCmdCamera(device).getCameraInfo().modelName
-   print('Model name: %s' % model)
+   print('型号名称：%s' % model)
    print('')
 
    dev = SonyUpdaterCamera(device)
    with zipfile.ZipFile(file) as zip:
     infos = zip.infolist()
-    print('Trying %d firmware images' % len(infos))
+    print('正在尝试 %d 个固件镜像' % len(infos))
     for info in infos:
      data = zip.read(info)
      try:
@@ -451,9 +451,9 @@ def guessFirmwareCommand(file, driverName=None):
        print(e)
        break
     else:
-     print('Fail: No matching file found')
+     print('失败：未找到匹配的文件')
      return
-    print('Success: Found matching file: %s' % info.filename)
+    print('成功：找到匹配的文件：%s' % info.filename)
 
 
 def gpsUpdateCommand(file=None, driverName=None):
@@ -461,16 +461,16 @@ def gpsUpdateCommand(file=None, driverName=None):
   device = getDevice(driver)
   if device:
    if not isinstance(device, SonyExtCmdDevice):
-    print('Error: Cannot use camera in this mode.')
+    print('错误：无法在此模式下使用相机。')
     return
 
    if not file:
-    print('Downloading GPS data')
+    print('正在下载 GPS 数据')
     file = io.BytesIO(http.get('https://control.d-imaging.sony.co.jp/GPS/assistme.dat').raw_data)
 
-   print('Writing GPS data')
+   print('正在写入 GPS 数据')
    SonyExtCmdCamera(device).writeGpsData(file)
-   print('Done')
+   print('完成')
 
 
 def streamingCommand(write=None, file=None, driverName=None):
@@ -479,7 +479,7 @@ def streamingCommand(write=None, file=None, driverName=None):
   device = getDevice(driver)
   if device:
    if not isinstance(device, SonyExtCmdDevice):
-    print('Error: Cannot use camera in this mode.')
+    print('错误：无法在此模式下使用相机。')
    else:
     dev = SonyExtCmdCamera(device)
 
@@ -596,7 +596,7 @@ def wifiCommand(write=None, file=None, multi=False, driverName=None):
   device = getDevice(driver)
   if device:
    if not isinstance(device, SonyExtCmdDevice):
-    print('Error: Cannot use camera in this mode.')
+    print('错误：无法在此模式下使用相机。')
    else:
     dev = SonyExtCmdCamera(device)
 
@@ -660,19 +660,19 @@ def senserShellCommand(driverName=None, complete=None):
   device = getDevice(driver)
   if device and isinstance(device, SonyMscExtCmdDevice):
    if not isinstance(device.driver, GenericUsbDriver):
-    print('Error: Only libusb drivers are supported for switching to service mode.')
+    print('错误：切换到服务模式仅支持 libusb 驱动。')
     if sys.platform == 'win32':
-     print('Please use Zadig to install the libusb-win32 driver for the mass storage device.')
+     print('请使用 Zadig 为大容量存储设备安装 libusb-win32 驱动。')
     return
 
-   print('Switching to service mode')
+   print('正在切换到服务模式')
    dev = SonySenserAuthDevice(device.driver)
    dev.start()
    dev.authenticate()
 
    device = None
    print('')
-   print('Waiting for camera to switch...')
+   print('正在等待相机切换...')
    for i in range(10):
     time.sleep(.5)
     try:
@@ -683,16 +683,16 @@ def senserShellCommand(driverName=None, complete=None):
     except:
      pass
    else:
-    print('Operation timed out. Please run this command again when your camera has connected.')
+    print('操作超时，请等待相机重新连接后再次运行本命令。')
 
   if device and isinstance(device, SonySenserDevice):
    if not isinstance(device.driver, GenericUsbDriver):
-    print('Error: Only libusb drivers are supported for service mode.')
+    print('错误：服务模式仅支持 libusb 驱动。')
     if sys.platform == 'win32':
-     print('Please use Zadig to install the libusb-win32 driver for the service mode device.')
+     print('请使用 Zadig 为服务模式设备安装 libusb-win32 驱动。')
     return
 
-   print('Authenticating')
+   print('正在验证身份')
    dev = SonySenserAuthDevice(device.driver)
    dev.start()
    dev.authenticate()
@@ -700,11 +700,11 @@ def senserShellCommand(driverName=None, complete=None):
     if complete:
      complete(SonySenserCamera(device))
     else:
-     print('Starting service shell...')
+     print('正在启动服务 Shell...')
      print('')
      CameraShell(SenserPlatformBackend(SonySenserCamera(device))).run()
    finally:
     dev.stop()
-   print('Done')
+   print('完成')
   elif device:
-   print('Error: Cannot use camera in this mode. Please switch to mass storage mode.')
+   print('错误：无法在此模式下使用相机，请切换到大容量存储模式。')

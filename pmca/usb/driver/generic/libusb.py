@@ -1,5 +1,34 @@
 """A wrapper to use libusb. Default on linux, on Windows you have to install a generic driver for your camera"""
 
+import os
+import sys
+
+def _setup_bundled_libusb():
+ """Prefer the libusb dylib bundled with the frozen macOS app"""
+ if sys.platform != 'darwin':
+  return
+ import usb.libloader
+ base = getattr(sys, '_MEIPASS', None)
+ if not base:
+  return
+ path = None
+ for name in ('libusb-1.0.0.dylib', 'libusb-1.0.dylib'):
+  candidate = os.path.join(base, name)
+  if os.path.exists(candidate):
+   path = candidate
+   break
+ if not path:
+  return
+ orig_locate_library = usb.libloader.locate_library
+ def locate_library(candidates, find_library=None):
+  if any('usb' in c for c in candidates):
+   return path
+  return orig_locate_library(candidates, find_library)
+ usb.libloader.locate_library = locate_library
+ print('已加载内置 libusb：%s' % path)
+
+_setup_bundled_libusb()
+
 import usb.core
 import usb.util
 

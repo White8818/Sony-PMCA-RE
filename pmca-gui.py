@@ -131,7 +131,7 @@ class StartPlatformShellTask(BackgroundTask):
    root.run(lambda: root.after(0, lambda: TweakDialog(root, tweaks, endFlag)))
    endFlag.wait()
   else:
-   print('No tweaks available')
+   print('没有可用的增强项')
 
   backend.stop()
 
@@ -159,7 +159,7 @@ class TweakApplyTask(BackgroundTask):
 
  def do(self, arg):
   try:
-   print('Applying tweaks...')
+   print('正在应用修改...')
    self.ui.tweakInterface.apply()
   except Exception:
    traceback.print_exc()
@@ -181,12 +181,12 @@ class MainUi(UiRoot):
   tabs = Notebook(self, padding=5)
   tabs.pack(fill=X)
 
-  tabs.add(InfoFrame(self, padding=10), text='Camera info')
-  tabs.add(InstallerFrame(self, padding=10), text='Install app')
-  tabs.add(UpdaterShellFrame(self, padding=10), text='Tweaks')
-  tabs.add(FirmwareFrame(self, padding=10), text='Update firmware')
+  tabs.add(InfoFrame(self, padding=10), text='相机信息')
+  tabs.add(InstallerFrame(self, padding=10), text='安装应用')
+  tabs.add(UpdaterShellFrame(self, padding=10), text='功能增强')
+  tabs.add(FirmwareFrame(self, padding=10), text='更新固件')
 
-  docsLink = Label(self, text='Camera compatibility', foreground='blue', cursor='hand2')
+  docsLink = Label(self, text='相机兼容性', foreground='blue', cursor='hand2')
   docsLink.bind('<Button-1>', lambda e: webbrowser.open_new(config.docsUrl + '/devices.html'))
   docsLink.pack(pady=(0, 5))
 
@@ -211,7 +211,7 @@ class InfoFrame(UiFrame):
  def __init__(self, parent, **kwargs):
   UiFrame.__init__(self, parent, **kwargs)
 
-  self.infoButton = Button(self, text='Get camera info', command=InfoTask(self).run, padding=5)
+  self.infoButton = Button(self, text='获取相机信息', command=InfoTask(self).run, padding=5)
   self.infoButton.pack(fill=X)
 
 
@@ -225,7 +225,7 @@ class InstallerFrame(UiFrame):
   self.modeVar = IntVar(value=self.MODE_APP)
 
   appFrame = Labelframe(self, padding=5)
-  appFrame['labelwidget'] = Radiobutton(appFrame, text='Select an app from the app list', variable=self.modeVar, value=self.MODE_APP)
+  appFrame['labelwidget'] = Radiobutton(appFrame, text='从应用列表中选择应用', variable=self.modeVar, value=self.MODE_APP)
   appFrame.columnconfigure(0, weight=1)
   appFrame.pack(fill=X)
 
@@ -234,25 +234,25 @@ class InstallerFrame(UiFrame):
   self.appCombo.grid(row=0, column=0, sticky=W+E)
   self.setAppList([])
 
-  self.appLoadButton = Button(appFrame, text='Refresh', command=AppLoadTask(self).run)
+  self.appLoadButton = Button(appFrame, text='刷新', command=AppLoadTask(self).run)
   self.appLoadButton.grid(row=0, column=1)
 
-  appListLink = Label(appFrame, text='Source', foreground='blue', cursor='hand2')
+  appListLink = Label(appFrame, text='来源', foreground='blue', cursor='hand2')
   appListLink.bind('<Button-1>', lambda e: webbrowser.open_new('https://github.com/' + config.githubAppListUser + '/' + config.githubAppListRepo))
   appListLink.grid(columnspan=2, sticky=W)
 
   apkFrame = Labelframe(self, padding=5)
-  apkFrame['labelwidget'] = Radiobutton(apkFrame, text='Select an apk', variable=self.modeVar, value=self.MODE_APK)
+  apkFrame['labelwidget'] = Radiobutton(apkFrame, text='选择 APK 文件', variable=self.modeVar, value=self.MODE_APK)
   apkFrame.columnconfigure(0, weight=1)
   apkFrame.pack(fill=X)
 
   self.apkFile = Entry(apkFrame)
   self.apkFile.grid(row=0, column=0, sticky=W+E)
 
-  self.apkSelectButton = Button(apkFrame, text='Open apk...', command=self.openApk)
+  self.apkSelectButton = Button(apkFrame, text='打开 APK...', command=self.openApk)
   self.apkSelectButton.grid(row=0, column=1)
 
-  self.installButton = Button(self, text='Install selected app', command=InstallTask(self).run, padding=5)
+  self.installButton = Button(self, text='安装所选应用', command=InstallTask(self).run, padding=5)
   self.installButton.pack(fill=X, pady=(5, 0))
 
   self.run(AppLoadTask(self).run)
@@ -261,7 +261,7 @@ class InstallerFrame(UiFrame):
   return self.modeVar.get()
 
  def openApk(self):
-  fn = askopenfilename(filetypes=[('Apk files', '.apk'), ('All files', '.*')])
+  fn = askopenfilename(filetypes=[('APK 文件', '.apk'), ('所有文件', '.*')])
   if fn:
    self.apkFile.delete(0, END)
    self.apkFile.insert(0, fn)
@@ -285,20 +285,20 @@ class FirmwareFrame(UiFrame):
   UiFrame.__init__(self, parent, **kwargs)
 
   datFrame = Labelframe(self, padding=5)
-  datFrame['labelwidget'] = Label(datFrame, text='Firmware file')
+  datFrame['labelwidget'] = Label(datFrame, text='固件文件')
   datFrame.pack(fill=X)
 
   self.datFile = Entry(datFrame)
   self.datFile.pack(side=LEFT, fill=X, expand=True)
 
-  self.datSelectButton = Button(datFrame, text='Open...', command=self.openDat)
+  self.datSelectButton = Button(datFrame, text='打开...', command=self.openDat)
   self.datSelectButton.pack()
 
-  self.fwUpdateButton = Button(self, text='Update firmware', command=FirmwareUpdateTask(self).run, padding=5)
+  self.fwUpdateButton = Button(self, text='更新固件', command=FirmwareUpdateTask(self).run, padding=5)
   self.fwUpdateButton.pack(fill=X, pady=(5, 0))
 
  def openDat(self):
-  fn = askopenfilename(filetypes=[('Firmware files', '.dat'), ('All files', '.*')])
+  fn = askopenfilename(filetypes=[('固件文件', '.dat'), ('所有文件', '.*')])
   if fn:
    self.datFile.delete(0, END)
    self.datFile.insert(0, fn)
@@ -311,10 +311,10 @@ class UpdaterShellFrame(UiFrame):
  def __init__(self, parent, **kwargs):
   UiFrame.__init__(self, parent, **kwargs)
 
-  self.startUpdaterShellButton = Button(self, text='Start tweaking (updater mode)', command=StartUpdaterShellTask(self).run, padding=5)
+  self.startUpdaterShellButton = Button(self, text='开始功能增强（更新器模式）', command=StartUpdaterShellTask(self).run, padding=5)
   self.startUpdaterShellButton.pack(fill=X)
 
-  self.startSenserShellButton = Button(self, text='Start tweaking (service mode)', command=StartSenserShellTask(self).run, padding=5)
+  self.startSenserShellButton = Button(self, text='开始功能增强（服务模式）', command=StartSenserShellTask(self).run, padding=5)
   self.startSenserShellButton.pack(fill=X, pady=(5, 0))
 
 
@@ -322,17 +322,17 @@ class TweakDialog(UiDialog):
  def __init__(self, parent, tweakInterface, endFlag=None):
   self.tweakInterface = tweakInterface
   self.endFlag = endFlag
-  UiDialog.__init__(self, parent, "Tweaks")
+  UiDialog.__init__(self, parent, "功能增强")
 
  def body(self, top):
   tweakFrame = Labelframe(top, padding=5)
-  tweakFrame['labelwidget'] = Label(tweakFrame, text='Tweaks')
+  tweakFrame['labelwidget'] = Label(tweakFrame, text='功能增强')
   tweakFrame.pack(fill=X)
 
   self.boxFrame = Frame(tweakFrame)
   self.boxFrame.pack(fill=BOTH, expand=True)
 
-  self.applyButton = Button(top, text='Apply', command=TweakApplyTask(self).run, padding=5)
+  self.applyButton = Button(top, text='应用', command=TweakApplyTask(self).run, padding=5)
   self.applyButton.pack(fill=X)
 
   self.updateStatus()
@@ -361,7 +361,7 @@ class TweakDialog(UiDialog):
 
 def main():
  """Gui main"""
- ui = MainUi('OpenMemories: pmca-gui' + (' ' + version if version else ''))
+ ui = MainUi('索尼 PMCA 助手' + (' v' + version if version else ''))
  ui.mainloop()
 
 

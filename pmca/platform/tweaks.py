@@ -21,7 +21,7 @@ class BaseTweak(abc.ABC):
   pass
 
  def strValue(self):
-  return 'Enabled' if self.enabled() else 'Disabled'
+  return '已启用' if self.enabled() else '已禁用'
 
 
 class BackupTweak(BaseTweak):
@@ -132,7 +132,7 @@ class LanguageTweak(BackupTweak):
 
  def strValue(self):
   val = bytearray(self.read())
-  return '%d / %d languages activated' % (sum(1 if l == self.BACKUP_LANG_ENABLED else 0 for l in val), len(val))
+  return '%d / %d 种语言已激活' % (sum(1 if l == self.BACKUP_LANG_ENABLED else 0 for l in val), len(val))
 
 
 class TweakInterface:
@@ -147,11 +147,11 @@ class TweakInterface:
    return
 
   backup = BackupInterface(self.backupPatch)
-  self.addTweak('recLimit', 'Disable video recording limit', RecLimitTweak(backup))
-  self.addTweak('recLimit4k', 'Disable 4K video recording limit', RecLimit4kTweak(backup))
-  self.addTweak('language', 'Unlock all languages', LanguageTweak(backup))
-  self.addTweak('palNtscSelector', 'Enable PAL / NTSC selector & warning', BooleanBackupTweak(backup, 'palNtscSelector'))
-  self.addTweak('usbAppInstaller', 'Enable USB app installer', BooleanBackupTweak(backup, 'usbAppInstaller'))
+  self.addTweak('recLimit', '解除视频录制时长限制', RecLimitTweak(backup))
+  self.addTweak('recLimit4k', '解除 4K 视频录制时长限制', RecLimit4kTweak(backup))
+  self.addTweak('language', '解锁全部菜单语言', LanguageTweak(backup))
+  self.addTweak('palNtscSelector', '启用 PAL / NTSC 制式选择与提示', BooleanBackupTweak(backup, 'palNtscSelector'))
+  self.addTweak('usbAppInstaller', '启用 USB 应用安装器', BooleanBackupTweak(backup, 'usbAppInstaller'))
 
  def addTweak(self, name, desc, tweak):
   self._tweaks[name] = (desc, tweak)

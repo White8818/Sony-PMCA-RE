@@ -141,7 +141,7 @@ class CameraShell(Shell):
   while True:
    tweaks = list(tweakInterface.getTweaks())
    if not tweaks:
-    print('No tweaks available')
+    print('没有可用的增强项')
     break
 
    for i, (id, desc, status, value) in enumerate(tweaks):
