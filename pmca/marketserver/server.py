@@ -1,4 +1,5 @@
 import contextlib
+import inspect
 from http.server import BaseHTTPRequestHandler
 from socketserver import TCPServer
 from threading import Thread
@@ -6,6 +7,30 @@ import tlslite
 
 from . import *
 from .. import spk
+
+
+def _patchTlsliteDeprecations():
+ """Frozen builds ship no .py sources, which breaks tlslite's deprecation
+ wrappers: they read inspect.getframeinfo(...).code_context and crash when it is
+ None, aborting the TLS handshake with "Communication error 201". Treat a
+ missing source context as empty instead."""
+ from tlslite.utils import deprecations
+ realGetframeinfo = inspect.getframeinfo
+
+ class _InspectShim(object):
+  def __getattr__(self, name):
+   return getattr(inspect, name)
+
+  def getframeinfo(self, frame, context=1):
+   info = realGetframeinfo(frame, context)
+   if info.code_context is None:
+    info = info._replace(code_context=[])
+   return info
+
+ deprecations.inspect = _InspectShim()
+
+
+_patchTlsliteDeprecations()
 
 
 class HttpHandler(BaseHTTPRequestHandler):

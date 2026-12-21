@@ -85,6 +85,11 @@ Devices based on CXD90045 / CXD90057 are not compatible because their firmware i
 ### Service Mode
 Sony cameras have a USB mode called *senser mode*, used for servicing and calibration. It can also execute code on the running system. Best camera compatibility, but requires custom USB drivers (on Windows install with [Zadig](http://zadig.akeo.ie/)). Currently only supported in `pmca-console` (`pmca-console serviceshell`).
 
+## Troubleshooting
+
+- **`HTTP Error 403: rate limit exceeded` when installing an app**: this is GitHub's anonymous API quota (60 requests per hour per IP), not a bug in the app; the app now translates it into a readable message. Wait an hour, switch proxy node, or put a GitHub personal access token (`repo` scope) on a single line in `~/.pmca-github-token` to raise the limit to 5000 requests per hour.
+- **"No Sony kernel extension found" when reading camera info**: that only means the legacy mass-storage component is not installed; in MTP mode the app talks to the camera through libusb, so continuing is fine.
+
 ## Is it safe?
 
 This is an experiment in a very early stage. All information has been found through reverse engineering. Even though everything worked fine for our developers, it could cause harm to your hardware. If you break your camera, you get to keep both pieces. **We won't take any responsibility.**

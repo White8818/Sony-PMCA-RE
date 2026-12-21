@@ -10,11 +10,20 @@ from pmca.platform.backend.senser import *
 from pmca.platform.backend.usb import *
 from pmca.platform.tweaks import *
 from pmca.ui import *
+from pmca.appstore.github import GithubRateLimitError
 
 if getattr(sys, 'frozen', False):
  from frozenversion import version
 else:
  version = None
+
+def printException():
+ """Readable message for expected API errors, full traceback otherwise"""
+ if isinstance(sys.exc_info()[1], GithubRateLimitError):
+  print(sys.exc_info()[1])
+ else:
+  traceback.print_exc()
+
 
 class PrintRedirector(object):
  """Redirect writes to a function"""
@@ -39,7 +48,7 @@ class AppLoadTask(BackgroundTask):
    print('')
    return list(listApps().values())
   except Exception:
-   traceback.print_exc()
+   printException()
 
  def doAfter(self, result):
   if result:
@@ -57,7 +66,7 @@ class InfoTask(BackgroundTask):
    print('')
    infoCommand()
   except Exception:
-   traceback.print_exc()
+   printException()
 
  def doAfter(self, result):
   self.ui.infoButton.config(state=NORMAL)
@@ -81,7 +90,7 @@ class InstallTask(BackgroundTask):
    else:
     installCommand()
   except Exception:
-   traceback.print_exc()
+   printException()
 
  def doAfter(self, result):
   self.ui.installButton.config(state=NORMAL)
@@ -100,7 +109,7 @@ class FirmwareUpdateTask(BackgroundTask):
     with open(datFile, 'rb') as f:
      firmwareUpdateCommand(f)
   except Exception:
-   traceback.print_exc()
+   printException()
 
  def doAfter(self, result):
   self.ui.fwUpdateButton.config(state=NORMAL)
@@ -116,7 +125,7 @@ class StartPlatformShellTask(BackgroundTask):
    print('')
    self.start()
   except Exception:
-   traceback.print_exc()
+   printException()
 
  def start(self):
   pass
@@ -162,7 +171,7 @@ class TweakApplyTask(BackgroundTask):
    print('正在应用修改...')
    self.ui.tweakInterface.apply()
   except Exception:
-   traceback.print_exc()
+   printException()
 
  def doAfter(self, result):
   self.ui.setState(NORMAL)
