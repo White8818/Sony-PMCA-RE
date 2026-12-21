@@ -15,6 +15,7 @@ A macOS fork of [Sony-PMCA-RE](https://github.com/ma1co/Sony-PMCA-RE) — a desk
 - **Bundled libusb 1.0.27** — no need to install libusb separately for MTP / app installation / tweak mode.
 - **macOS USB access fixed (v0.20)** — opening the camera called `detach_kernel_driver()`, which libusb's darwin backend now implements and fails with `LIBUSB_ERROR_ACCESS` (`[Errno 13] Access denied`), aborting every "Camera info" / install attempt. Detaching is now skipped on macOS (there is no kernel driver to detach there), so camera info and app installation work again.
 - **Single-process packaging (v0.20)** — earlier builds used PyInstaller *onefile*, which unpacked ~350 files into a temp folder on every launch and ran a bootloader parent plus a GUI child process. That made the Dock icon flash twice and the window appear a second late. The app is now built in *onedir* mode: one process, no temp unpacking, instant window, and no leftover `_MEIxxxx` folders in `/var/folders`.
+- **Both blockers in app installation fixed (v0.20)** — GitHub's anonymous API quota produced `HTTP Error 403`; it is now reported in plain language, and a token can raise the limit from 60 to 5000 requests per hour. Separately, frozen builds aborted the TLS upload because tlslite read the source context as `None` (`Communication error 201: SSL error`). Installing an APK now completes end to end.
 - **Ready-to-use DMG** — includes an `Applications` shortcut for drag-and-drop installation.
 
 Prebuilt DMG: [Sony-PMCA-Helper-v0.20.dmg](https://github.com/White8818/Sony-PMCA-RE/releases/download/v0.20/Sony-PMCA-Helper-v0.20.dmg) (all builds: [Releases](https://github.com/White8818/Sony-PMCA-RE/releases)).
@@ -66,6 +67,9 @@ The DMG is written to the PyInstaller `dist/` directory.
 | `pmca/commands/usb.py` | Clearer wording for the missing Sony kext (MSC-only) message |
 | `extra-apps.yaml`, `config.py`, `pmca/commands/usb.py` | Bundled extra app list, merged into the online list (adds Recipe Lab) |
 | `pmca/appstore/__init__.py` | Optional `tag` / `tag_prefix` filters when resolving a GitHub release |
+| `pmca/appstore/github.py` | 403/429 mapped to a readable `GithubRateLimitError`; token from `PMCA_GITHUB_TOKEN` / `GITHUB_TOKEN` / `~/.pmca-github-token` |
+| `pmca/marketserver/server.py` | Fixes the tlslite deprecation-wrapper crash in frozen builds (`Communication error 201`) |
+| `pmca-gui.py` (error output) | New `printException()`: rate-limit errors print one readable line, other exceptions keep the full traceback |
 | `icon.icns`, `icon.png` | New application icon |
 
 ## Original features

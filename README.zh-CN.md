@@ -15,6 +15,7 @@
 - **内置 libusb 1.0.27** —— MTP / 应用安装 / 功能增强等 USB 功能开箱可用，无需单独安装 libusb。
 - **修复 macOS 下无法访问相机（v0.20）** —— 打开设备时调用的 `detach_kernel_driver()` 在 libusb 的 darwin 后端上会返回 `LIBUSB_ERROR_ACCESS`（`[Errno 13] Access denied`），导致「获取相机信息」和安装应用全部失败。macOS 本来就没有需要卸载的内核驱动，现已在该平台跳过这一步，相机信息读取与应用安装恢复正常。
 - **单进程打包（v0.20）** —— 旧版用 PyInstaller *onefile* 模式，每次启动都要把约 350 个文件解压到临时目录，并跑一个 bootloader 父进程 + GUI 子进程，导致 Dock 图标闪两下、窗口要等一秒多才出现。现已改为 *onedir* 模式：只有一个进程、不再解压临时文件、窗口瞬时打开，也不会在 `/var/folders` 里留下 `_MEIxxxx` 垃圾目录。
+- **安装应用的两处阻塞已修复（v0.20）** —— 一是 GitHub 匿名接口限流报 `HTTP Error 403`，现已转为中文提示，也可写入令牌把额度从 60 次/小时提到 5000 次/小时；二是打包后缺少源码导致 tlslite 读取上下文为 `None`，上传 APK 时报 `Communication error 201: SSL error`，现已修复，安装可跑完整流程。
 - **可直接安装的 DMG** —— 内含 `Applications` 快捷方式，拖拽即可安装。
 
 成品 DMG 下载：[Sony-PMCA-Helper-v0.20.dmg](https://github.com/White8818/Sony-PMCA-RE/releases/download/v0.20/Sony-PMCA-Helper-v0.20.dmg)（历史版本：[Releases](https://github.com/White8818/Sony-PMCA-RE/releases)）。
@@ -65,6 +66,9 @@ python -OO -m PyInstaller --noconfirm --clean pmca-gui.spec
 | `pmca/commands/usb.py` | 「未安装原生驱动」提示改为更准确的说明（仅旧版大容量存储组件需要） |
 | `extra-apps.yaml`、`config.py`、`pmca/commands/usb.py` | 内置附加应用列表并合并进在线列表（新增 Recipe Lab） |
 | `pmca/appstore/__init__.py` | 解析 GitHub release 时支持可选的 `tag` / `tag_prefix` 过滤 |
+| `pmca/appstore/github.py` | 403/429 转为中文提示 `GithubRateLimitError`；支持 `PMCA_GITHUB_TOKEN` / `GITHUB_TOKEN` / `~/.pmca-github-token` 提供令牌 |
+| `pmca/marketserver/server.py` | 修复冻结打包后 tlslite 弃用包装器崩溃（上传应用报 `Communication error 201`） |
+| `pmca-gui.py`（异常输出） | 新增 `printException()`，限流错误只打印一句提示，其他异常保留完整堆栈 |
 | `icon.icns`、`icon.png` | 新应用图标 |
 
 ## 原有功能说明
