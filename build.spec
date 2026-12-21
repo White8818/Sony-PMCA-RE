@@ -27,15 +27,19 @@ a.datas = [d for d in a.datas if not (d[0].startswith('certifi') and not d[0].en
 a.datas += Tree('updatershell/fdat', 'updatershell/fdat')
 
 # Generate executable
+# Build in onedir mode: the runtime lives next to the executable instead of being
+# packed into it. Onefile builds have to unpack ~350 files into a temp dir on every
+# launch and run a bootloader parent + GUI child process, which makes the dock icon
+# flash twice and delays the first window.
 pyz = PYZ(a.pure, a.zipped_data)
-exe = EXE(pyz, a.scripts, a.binaries, a.zipfiles, a.datas, name=output, console=console)
+exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name=output, console=console)
+coll = COLLECT(exe, a.binaries, a.zipfiles, a.datas, name=output)
 if sys.platform == 'darwin' and not console:
  appName = os.environ.get('PMCA_APP_NAME') or output
  dmgName = os.environ.get('PMCA_DMG_NAME') or output
- app = BUNDLE(exe, name=appName+'.app', icon=os.path.join(os.getcwd(), 'icon.icns'), version=version,
+ app = BUNDLE(coll, name=appName+'.app', icon=os.path.join(os.getcwd(), 'icon.icns'), version=version,
               bundle_identifier='com.pmca.helper',
               info_plist={'CFBundleDisplayName': appName, 'CFBundleName': appName})
- os.remove(exe.name)
  # Stage the app next to an /Applications symlink for drag-and-drop install
  stageDir = os.path.join(os.getcwd(), 'dmg-stage')
  if os.path.exists(stageDir):

@@ -6,21 +6,22 @@
 
 基于 [Sony-PMCA-RE](https://github.com/ma1co/Sony-PMCA-RE) 的 macOS 分支版本 —— 一个通过 USB 连接索尼相机的桌面图形工具：安装 PlayMemories Camera Apps（PMCA）应用、解锁相机隐藏设置、更新固件、读取相机信息。
 
-## 本分支的改动（v0.19）
+## 本分支的改动（v0.20）
 
 - **修复 macOS 15（Sequoia）启动崩溃** —— 上游 v0.18 打包版启动时加载旧版系统 Tk 8.5.9，初始化阶段就会触发 `TkpInit` → `Tcl_Panic` → `SIGABRT`。本分支改用 Python 3.14 + Tk 9.0 在 macOS 15 上重新构建。
 - **完整简体中文汉化** —— 标签页、按钮、功能增强项、文件选择框和日志提示均已翻译为中文。
 - **新名称与新图标** —— 应用名改为「索尼 PMCA 助手」，图标为相机 + USB-C 数据传输主题。
 - **内置 libusb 1.0.27** —— MTP / 应用安装 / 功能增强等 USB 功能开箱可用，无需单独安装 libusb。
+- **单进程打包（v0.20）** —— 旧版用 PyInstaller *onefile* 模式，每次启动都要把约 350 个文件解压到临时目录，并跑一个 bootloader 父进程 + GUI 子进程，导致 Dock 图标闪两下、窗口要等一秒多才出现。现已改为 *onedir* 模式：只有一个进程、不再解压临时文件、窗口瞬时打开，也不会在 `/var/folders` 里留下 `_MEIxxxx` 垃圾目录。
 - **可直接安装的 DMG** —— 内含 `Applications` 快捷方式，拖拽即可安装。
 
-成品 DMG 下载：[Sony-PMCA-Helper-v0.19.dmg](https://github.com/White8818/Sony-PMCA-RE/releases/download/v0.19/Sony-PMCA-Helper-v0.19.dmg)（历史版本：[Releases](https://github.com/White8818/Sony-PMCA-RE/releases)）。
+成品 DMG 下载：[Sony-PMCA-Helper-v0.20.dmg](https://github.com/White8818/Sony-PMCA-RE/releases/download/v0.20/Sony-PMCA-Helper-v0.20.dmg)（历史版本：[Releases](https://github.com/White8818/Sony-PMCA-RE/releases)）。
 
 > 当前预编译版本仅支持 **x86_64**（Intel Mac）。Apple Silicon 机型安装 Rosetta 2 后可转译运行（`softwareupdate --install-rosetta --agree-to-license`）；如需原生 arm64 版本，可在 M 芯片 Mac 上按下方步骤重新构建。
 
 ## 下载与安装（macOS）
 
-1. 下载 [Sony-PMCA-Helper-v0.19.dmg](https://github.com/White8818/Sony-PMCA-RE/releases/download/v0.19/Sony-PMCA-Helper-v0.19.dmg)（18 MB，x86_64），或从 [Releases](https://github.com/White8818/Sony-PMCA-RE/releases) 页面下载。
+1. 下载 [Sony-PMCA-Helper-v0.20.dmg](https://github.com/White8818/Sony-PMCA-RE/releases/download/v0.20/Sony-PMCA-Helper-v0.20.dmg)（19 MB，x86_64），或从 [Releases](https://github.com/White8818/Sony-PMCA-RE/releases) 页面下载。
 2. 打开 DMG，将 `索尼 PMCA 助手.app` 拖入 `Applications`。
 3. 首次打开若被 Gatekeeper 拦截，右键 → 打开，或执行：
 
@@ -41,9 +42,9 @@
 ```bash
 pip install -r requirements.txt
 
-PMCA_VERSION=0.19 \
+PMCA_VERSION=0.20 \
 PMCA_APP_NAME="索尼 PMCA 助手" \
-PMCA_DMG_NAME="索尼 PMCA 助手-v0.19" \
+PMCA_DMG_NAME="索尼 PMCA 助手-v0.20" \
 PMCA_LIBUSB=/path/to/libusb-1.0.0.dylib \
 python -OO -m PyInstaller --noconfirm --clean pmca-gui.spec
 ```
@@ -54,7 +55,7 @@ python -OO -m PyInstaller --noconfirm --clean pmca-gui.spec
 
 | 文件 | 改动 |
 | --- | --- |
-| `build.spec` | 从排除列表移除 `pickle`；支持 `PMCA_VERSION` / `PMCA_APP_NAME` / `PMCA_DMG_NAME` / `PMCA_LIBUSB`；设置应用名、图标与 Bundle ID；生成带 `Applications` 软链接的 DMG |
+| `build.spec` | 改为 onedir 模式（`COLLECT` + `BUNDLE`）；从排除列表移除 `pickle`；支持 `PMCA_VERSION` / `PMCA_APP_NAME` / `PMCA_DMG_NAME` / `PMCA_LIBUSB`；设置应用名、图标与 Bundle ID；生成带 `Applications` 软链接的 DMG |
 | `pmca-gui.py` | 界面汉化、新的窗口标题 |
 | `pmca/commands/usb.py` | 日志与状态提示汉化 |
 | `pmca/platform/tweaks.py`、`pmca/platform/__init__.py` | 功能增强项名称与状态文字汉化 |
