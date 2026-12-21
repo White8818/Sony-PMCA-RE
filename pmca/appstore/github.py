@@ -45,12 +45,15 @@ class GithubApi(object):
   if self.token:
    headers['Authorization'] = 'token %s' % self.token
   try:
-   data = http.get(self.apiBase + url, headers=headers).data
+   # Decode the raw bytes as UTF-8 ourselves: http.get() falls back to
+   # latin1 when the response has no charset header (GitHub API sends
+   # UTF-8), which garbles Chinese release names.
+   rawData = http.get(self.apiBase + url, headers=headers).raw_data
   except HTTPError as e:
    if e.code in (403, 429):
     raise GithubRateLimitError(e.code)
    raise
-  return json.loads(data)
+  return json.loads(rawData.decode('utf-8'))
 
  def getFile(self, branch, path):
   return http.get(self.rawBase + '/%s/%s/%s/%s' % (self.user, self.repo, branch, path)).data

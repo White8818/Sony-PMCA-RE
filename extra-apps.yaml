@@ -10,3 +10,15 @@ release:
   repo: recipe-lab-sony-pmca
   # 该仓库同时发布 branch-*/dev 测试构建，这里只取正式版本（v1.x.x）
   tag_prefix: v
+---
+package: com.github.dired.pmcahdmicam
+name: HDMI 监视器
+author: dired / White8818
+desc: 干净 HDMI 输出，打开即进入监视画面（简体中文精简版）
+homepage: https://github.com/White8818/PMCA-HDMICam
+release:
+  type: github
+  user: White8818
+  repo: PMCA-HDMICam
+  # 只取正式版本标签 v*
+  tag_prefix: v

@@ -68,6 +68,8 @@ def listApps(enableCache=False):
   apps = dict(apps)
   for package, app in _loadExtraApps().items():
    apps.setdefault(package, app)
+  for package in config.excludedAppPackages:
+   apps.pop(package, None)
   print('找到 %d 个应用' % len(apps))
   appListCache = apps
  return appListCache
