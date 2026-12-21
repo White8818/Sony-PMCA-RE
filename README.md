@@ -1,84 +1,93 @@
-# Reverse Engineering Sony Digital Cameras
-This tool interfaces with Sony digital cameras through USB. It allows to tweak settings, dump firmware, and in some cases install custom Android apps.
+# 索尼 PMCA 助手 (Sony PMCA Helper)
 
-## Installation
-There are two binaries:
+**English** | [简体中文](README.zh-CN.md)
 
-* **pmca-console**: The main command line application
-* **pmca-gui**: A graphical user interface with a limited set of features
+<p align="center"><img src="icon.png" width="128" alt="App icon"></p>
 
-### Windows
-The application should work fine on Windows using the operating system's mass storage and MTP USB drivers.
+A macOS fork of [Sony-PMCA-RE](https://github.com/ma1co/Sony-PMCA-RE) — a desktop GUI for talking to Sony cameras over USB: install PlayMemories Camera Apps, tweak hidden camera settings, update firmware, and read camera information.
 
-Download the [latest stable release](https://github.com/ma1co/Sony-PMCA-RE/releases/latest) or the newest [development build](https://ci.appveyor.com/project/ma1co/sony-pmca-re/build/artifacts).
+## What's different in this fork (v0.19)
 
-### macOS
-macOS binaries are also distributed, but less tested than the Windows equivalents. Getting the USB drivers to work may require some fiddling. To communicate with cameras in mass storage mode, Sony's [Camera Driver](https://support.d-imaging.sony.co.jp/mac/driver/11/ja/) has to be installed. Make sure to close all applications which could access USB drivers, including Photos, Dropbox and Google Drive.
+- **macOS 15 (Sequoia) crash fixed** — the original v0.18 bundle crashed at launch (`TkpInit` → `Tcl_Panic` → `SIGABRT`) because it loaded the legacy system Tk 8.5.9. This fork is rebuilt with Python 3.14 + Tk 9.0 on macOS 15.
+- **Full Simplified Chinese localization** — tabs, buttons, tweaks list, file dialogs and log messages are translated.
+- **New name and icon** — the app is named「索尼 PMCA 助手」, with a custom camera + USB-C transfer icon.
+- **Bundled libusb 1.0.27** — no need to install libusb separately for MTP / app installation / tweak mode.
+- **Ready-to-use DMG** — includes an `Applications` shortcut for drag-and-drop installation.
 
-The latest release binaries can be found in the [release section](https://github.com/ma1co/Sony-PMCA-RE/releases/latest).
+Prebuilt DMG: see [Releases](https://github.com/White8818/Sony-PMCA-RE/releases).
 
-### Linux
-The application uses Python 3 and should work fine on Linux using libusb drivers.
+> The current prebuilt app is **x86_64 only** (Intel Macs). On Apple Silicon it runs under Rosetta 2 after installing it (`softwareupdate --install-rosetta --agree-to-license`). A native arm64 build can be produced by rebuilding on an Apple Silicon Mac.
 
-Clone or download this repository, then run the following commands:
+## Download & install (macOS)
+
+1. Download `索尼 PMCA 助手-v0.19.dmg` from [Releases](https://github.com/White8818/Sony-PMCA-RE/releases).
+2. Open the DMG and drag `索尼 PMCA 助手.app` into `Applications`.
+3. If Gatekeeper blocks the first launch, right-click → **Open**, or run:
+
+   ```bash
+   xattr -dr com.apple.quarantine "/Applications/索尼 PMCA 助手.app"
+   ```
+
+4. Connect a Sony camera via USB and choose the matching mode:
+   - **Camera info** — read model, product code, serial number, firmware version, lens and GPS info.
+   - **Install app** — install a PMCA app from the online app list or a local APK (camera in app-install / MTP mode).
+   - **Tweaks** — remove the 30-minute video recording limit, unlock all menu languages, enable PAL/NTSC selector, enable USB app installer (updater mode / service mode).
+   - **Update firmware** — run the firmware updater flow.
+
+## Build from source (macOS)
+
+Requirements: Python 3.11+ with Tk 8.6/9.x (the system `/usr/bin/python3` has no tkinter — use a python.org or standalone build), plus a matching-architecture `libusb-1.0.0.dylib`.
+
 ```bash
-pip install -r requirements.txt  # to install the dependencies
-./pmca-console.py  # for the command line application
-./pmca-gui.py  # for the gui application
+# run from the repository root
+pip install -r requirements.txt
+
+PMCA_VERSION=0.19 \
+PMCA_APP_NAME="索尼 PMCA 助手" \
+PMCA_DMG_NAME="索尼 PMCA 助手-v0.19" \
+PMCA_LIBUSB=/path/to/libusb-1.0.0.dylib \
+python -OO -m PyInstaller --noconfirm --clean pmca-gui.spec
 ```
 
-## Usage
-There are three main modes of interfacing with a camera:
+The DMG is written to the PyInstaller `dist/` directory.
+
+## Changes in source
+
+| File | Change |
+| --- | --- |
+| `build.spec` | Drop `pickle` from excludes; add `PMCA_VERSION` / `PMCA_APP_NAME` / `PMCA_DMG_NAME` / `PMCA_LIBUSB` support; set bundle name, icon, bundle identifier; stage DMG with an `Applications` symlink |
+| `pmca-gui.py` | Chinese UI, new window title |
+| `pmca/commands/usb.py` | Chinese log / status messages |
+| `pmca/platform/tweaks.py`, `pmca/platform/__init__.py` | Chinese tweak names and status strings |
+| `pmca/usb/driver/generic/libusb.py` | Prefer the bundled `libusb-1.0.0.dylib` in frozen builds |
+| `icon.icns`, `icon.png` | New application icon |
+
+## Original features
+
+The tool has three main modes of interfacing with a camera:
 
 ### App Installer
-If the camera supports *PlayMemories Camera Apps (PMCA)*, it is possible to install custom Android apps using this tool. A list of supported cameras can be found [here](https://openmemories.readthedocs.io/devices.html).
+If the camera supports *PlayMemories Camera Apps (PMCA)*, custom Android apps can be installed. A list of supported cameras is available [here](https://openmemories.readthedocs.io/devices.html).
 
-It is recommended to install the [*OpenMemories: Tweak*](https://github.com/ma1co/OpenMemories-Tweak) app. This app allows to tweak settings and to start *telnet* and *adb* servers to execute code on the system.
-
-Other apps are available. A list can be found [here](https://github.com/ma1co/OpenMemories-AppList).
-
-There are two ways to install apps:
-* **pmca-gui**: In the *Install app* tab, select an app from the list and click *Install selected app*.
-* **pmca-console**: Run `pmca-console install -i` to interactively select an app to install.
+It is recommended to install [*OpenMemories: Tweak*](https://github.com/ma1co/OpenMemories-Tweak), which allows tweaking settings and starting *telnet* / *adb* servers. More apps: [OpenMemories-AppList](https://github.com/ma1co/OpenMemories-AppList).
 
 ### Firmware Updater
-Sony cameras can boot from a secondary partition for firmware updates. Using a custom firmware file, we can execute code in this mode. Note that the camera firmware itself remains untouched. The firmware update process is only used to execute custom code.
+Sony cameras can boot from a secondary partition for firmware updates. Using a custom firmware file, code can be executed in this mode without touching the camera firmware itself. This mode only needs the OS's mass storage driver.
 
-This mode does not require any special drivers, the operating system's mass storage USB driver is enough.
-
-A list of supported camera models can be found [here](https://openmemories.readthedocs.io/devices.html). Devices based on the CXD90045 and CXD90057 architectures are not compatible, since their firmware is cryptographically signed.
-
-There are two ways to use this:
-* **pmca-gui**: In the *Tweaks* tab, click *Start tweaking (updater mode)*. You can then use the checkboxes to configure your camera's settings.
-* **pmca-console**: Run `pmca-console updatershell`. There are commands available to dump the firmware, execute Linux commands, and to tweak settings.
-
-Note that this requires rebooting the camera to firmware update mode. You will be guided through this process.
+Devices based on CXD90045 / CXD90057 are not compatible because their firmware is cryptographically signed. Compatibility list: [devices](https://openmemories.readthedocs.io/devices.html).
 
 ### Service Mode
-Sony cameras have a USB mode called *senser mode*, which is used during servicing for calibration and other things. It can also be used to execute code on the running system.
-
-Service mode has the best camera compatibility, but requires custom USB drivers.
-
-It is currently only supported in the command line application:
-* **pmca-console**: Run `pmca-console serviceshell`. There are commands available to dump the firmware and to execute Linux commands.
-
-#### Windows Drivers
-To use service mode on Windows, custom drivers have to be installed using [Zadig](http://zadig.akeo.ie/):
-* Make sure the camera is connected in mass storage mode.
-* In Zadig, check *Options -> List All Devices*, select the camera, select *libusb-win32* and click *Replace Driver*.
-* Run `pmca-console serviceshell` to make the camera switch modes.
-* Once the camera has switched, repeat the above step to install a driver for service mode.
-* You should now be able to use `pmca-console serviceshell`.
-
-To be able to use the camera normally again, the libusb drivers have to be uninstalled in device manager.
+Sony cameras have a USB mode called *senser mode*, used for servicing and calibration. It can also execute code on the running system. Best camera compatibility, but requires custom USB drivers (on Windows install with [Zadig](http://zadig.akeo.ie/)). Currently only supported in `pmca-console` (`pmca-console serviceshell`).
 
 ## Is it safe?
+
 This is an experiment in a very early stage. All information has been found through reverse engineering. Even though everything worked fine for our developers, it could cause harm to your hardware. If you break your camera, you get to keep both pieces. **We won't take any responsibility.**
 
-## What about custom apps?
-It is possible to develop custom Android apps for supported cameras. Keep in mind that they should be compatible with Android 2.3.7. Debug and release certificates are accepted by the camera. See [*PMCADemo*](https://github.com/ma1co/PMCADemo) for a demo app.
+## Credits
 
-There are a few special Sony APIs which allow you to take advantage of the features of your camera. They can be used through [*OpenMemories: Framework*](https://github.com/ma1co/OpenMemories-Framework).
+- Upstream project: [ma1co/Sony-PMCA-RE](https://github.com/ma1co/Sony-PMCA-RE) (MIT License)
+- Reverse engineering work by the people at [nex-hack](http://www.personal-view.com/faqs/sony-hack/hack-development)
 
-## Special thanks
-Without the work done by the people at [nex-hack](http://www.personal-view.com/faqs/sony-hack/hack-development), this wouldn't have been possible. Thanks a lot!
+## License
+
+MIT — see [LICENSE.txt](LICENSE.txt).

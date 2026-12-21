@@ -1,0 +1,92 @@
+# 索尼 PMCA 助手
+
+[English](README.md) | **简体中文**
+
+<p align="center"><img src="icon.png" width="128" alt="应用图标"></p>
+
+基于 [Sony-PMCA-RE](https://github.com/ma1co/Sony-PMCA-RE) 的 macOS 分支版本 —— 一个通过 USB 连接索尼相机的桌面图形工具：安装 PlayMemories Camera Apps（PMCA）应用、解锁相机隐藏设置、更新固件、读取相机信息。
+
+## 本分支的改动（v0.19）
+
+- **修复 macOS 15（Sequoia）启动崩溃** —— 上游 v0.18 打包版启动时加载旧版系统 Tk 8.5.9，初始化阶段就会触发 `TkpInit` → `Tcl_Panic` → `SIGABRT`。本分支改用 Python 3.14 + Tk 9.0 在 macOS 15 上重新构建。
+- **完整简体中文汉化** —— 标签页、按钮、功能增强项、文件选择框和日志提示均已翻译为中文。
+- **新名称与新图标** —— 应用名改为「索尼 PMCA 助手」，图标为相机 + USB-C 数据传输主题。
+- **内置 libusb 1.0.27** —— MTP / 应用安装 / 功能增强等 USB 功能开箱可用，无需单独安装 libusb。
+- **可直接安装的 DMG** —— 内含 `Applications` 快捷方式，拖拽即可安装。
+
+成品 DMG 下载：[Releases](https://github.com/White8818/Sony-PMCA-RE/releases)。
+
+> 当前预编译版本仅支持 **x86_64**（Intel Mac）。Apple Silicon 机型安装 Rosetta 2 后可转译运行（`softwareupdate --install-rosetta --agree-to-license`）；如需原生 arm64 版本，可在 M 芯片 Mac 上按下方步骤重新构建。
+
+## 下载与安装（macOS）
+
+1. 从 [Releases](https://github.com/White8818/Sony-PMCA-RE/releases) 下载 `索尼 PMCA 助手-v0.19.dmg`。
+2. 打开 DMG，将 `索尼 PMCA 助手.app` 拖入 `Applications`。
+3. 首次打开若被 Gatekeeper 拦截，右键 → 打开，或执行：
+
+   ```bash
+   xattr -dr com.apple.quarantine "/Applications/索尼 PMCA 助手.app"
+   ```
+
+4. 用 USB 连接索尼相机，按相机当前模式使用对应功能：
+   - **相机信息** —— 读取型号、产品代码、序列号、固件版本、镜头与 GPS 信息。
+   - **安装应用** —— 从在线应用列表或本地 APK 安装 PMCA 应用（相机需处于应用安装 / MTP 模式）。
+   - **功能增强** —— 解除视频 30 分钟录制限制、解锁全部菜单语言、启用 PAL/NTSC 制式选择、启用 USB 应用安装器（更新器模式 / 服务模式）。
+   - **更新固件** —— 执行固件更新流程。
+
+## 从源码构建（macOS）
+
+环境要求：Python 3.11 及以上，并带有 Tk 8.6/9.x（系统自带的 `/usr/bin/python3` 没有 tkinter，请使用 python.org 安装包或 standalone 版本），以及一份与当前架构匹配的 `libusb-1.0.0.dylib`。
+
+```bash
+pip install -r requirements.txt
+
+PMCA_VERSION=0.19 \
+PMCA_APP_NAME="索尼 PMCA 助手" \
+PMCA_DMG_NAME="索尼 PMCA 助手-v0.19" \
+PMCA_LIBUSB=/path/to/libusb-1.0.0.dylib \
+python -OO -m PyInstaller --noconfirm --clean pmca-gui.spec
+```
+
+生成的 DMG 位于 PyInstaller 的 `dist/` 目录。
+
+## 源码改动一览
+
+| 文件 | 改动 |
+| --- | --- |
+| `build.spec` | 从排除列表移除 `pickle`；支持 `PMCA_VERSION` / `PMCA_APP_NAME` / `PMCA_DMG_NAME` / `PMCA_LIBUSB`；设置应用名、图标与 Bundle ID；生成带 `Applications` 软链接的 DMG |
+| `pmca-gui.py` | 界面汉化、新的窗口标题 |
+| `pmca/commands/usb.py` | 日志与状态提示汉化 |
+| `pmca/platform/tweaks.py`、`pmca/platform/__init__.py` | 功能增强项名称与状态文字汉化 |
+| `pmca/usb/driver/generic/libusb.py` | 打包运行时优先加载内置的 `libusb-1.0.0.dylib` |
+| `icon.icns`、`icon.png` | 新应用图标 |
+
+## 原有功能说明
+
+工具与相机交互主要有三种模式：
+
+### 应用安装（App Installer）
+如果相机支持 *PlayMemories Camera Apps（PMCA）*，可以通过本工具安装自制 Android 应用。支持机型列表见 [devices](https://openmemories.readthedocs.io/devices.html)。
+
+推荐安装 [*OpenMemories: Tweak*](https://github.com/ma1co/OpenMemories-Tweak)，它可以修改设置并启动 *telnet* / *adb* 服务。更多应用见 [OpenMemories-AppList](https://github.com/ma1co/OpenMemories-AppList)。
+
+### 固件更新（Firmware Updater）
+索尼相机可以从副分区启动进入固件更新模式。通过自定义固件文件可以在该模式下执行代码，而不会改动相机本身的固件。该模式只需要操作系统自带的大容量存储驱动。
+
+CXD90045 / CXD90057 架构的机型不兼容（固件有加密签名）。兼容列表见 [devices](https://openmemories.readthedocs.io/devices.html)。
+
+### 服务模式（Service Mode）
+索尼相机有一种名为 *senser mode* 的 USB 模式，用于维修校准等场景，也可以在当前运行的系统上执行代码。该模式相机兼容性最好，但需要自定义 USB 驱动（Windows 下使用 [Zadig](http://zadig.akeo.ie/) 安装）。目前仅命令行版 `pmca-console` 支持（`pmca-console serviceshell`）。
+
+## 安全提示
+
+本项目仍处于非常早期的实验阶段，所有信息均来自逆向工程。即使开发者测试正常，也可能对硬件造成损害。如果相机变砖，后果自负，**我们不承担任何责任**。
+
+## 致谢
+
+- 上游项目：[ma1co/Sony-PMCA-RE](https://github.com/ma1co/Sony-PMCA-RE)（MIT 协议）
+- 逆向工作：[nex-hack](http://www.personal-view.com/faqs/sony-hack/hack-development) 社区的贡献者
+
+## 许可协议
+
+MIT —— 见 [LICENSE.txt](LICENSE.txt)。
