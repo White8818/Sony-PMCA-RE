@@ -1,4 +1,16 @@
 ---
+package: com.github.ma1co.openmemories.tweak
+name: 解锁设置
+author: ma1co / White8818（汉化）
+desc: 解锁索尼相机隐藏设置：解除录像时长限制、解锁全部菜单语言、PAL/NTSC 制式选择、解除设置保护等（简体中文汉化版）
+homepage: https://github.com/White8818/OpenMemories-Tweak
+release:
+  type: github
+  user: White8818
+  repo: OpenMemories-Tweak
+  # 汉化版发布标签 v0.11-zh（覆盖在线列表里指向 ma1co 原版的条目）
+  tag_prefix: v
+---
 package: com.voxivoid.recipelab
 name: Recipe Lab
 author: André Domingues (voxivoid)

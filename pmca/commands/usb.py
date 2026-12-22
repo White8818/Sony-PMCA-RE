@@ -67,7 +67,10 @@ def listApps(enableCache=False):
   apps = appstore.AppStore(appStoreRepo).apps
   apps = dict(apps)
   for package, app in _loadExtraApps().items():
-   apps.setdefault(package, app)
+   # Extra entries take precedence over the online list: used to point a
+   # package (e.g. OpenMemories: Tweak) to our own fork's release instead
+   # of the upstream one.
+   apps[package] = app
   for package in config.excludedAppPackages:
    apps.pop(package, None)
   for package, app in apps.items():
