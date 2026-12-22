@@ -22,13 +22,13 @@
 - **安装应用的两处阻塞已修复（v0.20）** —— 一是 GitHub 匿名接口限流报 `HTTP Error 403`，现已转为中文提示，也可写入令牌把额度从 60 次/小时提到 5000 次/小时；二是打包后缺少源码导致 tlslite 读取上下文为 `None`，上传 APK 时报 `Communication error 201: SSL error`，现已修复，安装可跑完整流程。
 - **可直接安装的 DMG** —— 内含 `Applications` 快捷方式，拖拽即可安装。
 
-成品 DMG 下载：[Sony-PMCA-Helper-v0.22.dmg](https://github.com/White8818/Sony-PMCA-RE/releases/download/v0.22/Sony-PMCA-Helper-v0.22.dmg)（历史版本：[Releases](https://github.com/White8818/Sony-PMCA-RE/releases)）。
+成品 DMG 下载：[Sony-PMCA-Helper-v0.24.dmg](https://github.com/White8818/Sony-PMCA-RE/releases/download/v0.24/Sony-PMCA-Helper-v0.24.dmg)（历史版本：[Releases](https://github.com/White8818/Sony-PMCA-RE/releases)）。
 
 > 当前预编译版本仅支持 **x86_64**（Intel Mac）。Apple Silicon 机型安装 Rosetta 2 后可转译运行（`softwareupdate --install-rosetta --agree-to-license`）；如需原生 arm64 版本，可在 M 芯片 Mac 上按下方步骤重新构建。
 
 ## 下载与安装（macOS）
 
-1. 下载 [Sony-PMCA-Helper-v0.22.dmg](https://github.com/White8818/Sony-PMCA-RE/releases/download/v0.22/Sony-PMCA-Helper-v0.22.dmg)（约 20 MB，x86_64），或从 [Releases](https://github.com/White8818/Sony-PMCA-RE/releases) 页面下载。
+1. 下载 [Sony-PMCA-Helper-v0.24.dmg](https://github.com/White8818/Sony-PMCA-RE/releases/download/v0.24/Sony-PMCA-Helper-v0.24.dmg)（约 20 MB，x86_64），或从 [Releases](https://github.com/White8818/Sony-PMCA-RE/releases) 页面下载。
 2. 打开 DMG，将 `索尼 PMCA 助手.app` 拖入 `Applications`。
 3. 首次打开若被 Gatekeeper 拦截，右键 → 打开，或执行：
 
@@ -49,9 +49,9 @@
 ```bash
 pip install -r requirements.txt
 
-PMCA_VERSION=0.22 \
+PMCA_VERSION=0.24 \
 PMCA_APP_NAME="索尼 PMCA 助手" \
-PMCA_DMG_NAME="索尼 PMCA 助手-v0.22" \
+PMCA_DMG_NAME="索尼 PMCA 助手-v0.24" \
 PMCA_LIBUSB=/path/to/libusb-1.0.0.dylib \
 python -OO -m PyInstaller --noconfirm --clean pmca-gui.spec
 ```

@@ -6,7 +6,7 @@
 
 A macOS fork of [Sony-PMCA-RE](https://github.com/ma1co/Sony-PMCA-RE) — a desktop GUI for talking to Sony cameras over USB: install PlayMemories Camera Apps, tweak hidden camera settings, update firmware, and read camera information.
 
-## What's different in this fork (v0.22)
+## What's different in this fork (v0.24)
 
 - **macOS 15 (Sequoia) crash fixed** — the original v0.18 bundle crashed at launch (`TkpInit` → `Tcl_Panic` → `SIGABRT`) because it loaded the legacy system Tk 8.5.9. This fork is rebuilt with Python 3.14 + Tk 9.0 on macOS 15.
 - **Full Simplified Chinese localization** — tabs, buttons, tweaks list, file dialogs and log messages are translated.
@@ -20,13 +20,13 @@ A macOS fork of [Sony-PMCA-RE](https://github.com/ma1co/Sony-PMCA-RE) — a desk
 - **Both blockers in app installation fixed (v0.20)** — GitHub's anonymous API quota produced `HTTP Error 403`; it is now reported in plain language, and a token can raise the limit from 60 to 5000 requests per hour. Separately, frozen builds aborted the TLS upload because tlslite read the source context as `None` (`Communication error 201: SSL error`). Installing an APK now completes end to end.
 - **Ready-to-use DMG** — includes an `Applications` shortcut for drag-and-drop installation.
 
-Prebuilt DMG: [Sony-PMCA-Helper-v0.22.dmg](https://github.com/White8818/Sony-PMCA-RE/releases/download/v0.22/Sony-PMCA-Helper-v0.22.dmg) (all builds: [Releases](https://github.com/White8818/Sony-PMCA-RE/releases)).
+Prebuilt DMG: [Sony-PMCA-Helper-v0.24.dmg](https://github.com/White8818/Sony-PMCA-RE/releases/download/v0.24/Sony-PMCA-Helper-v0.24.dmg) (all builds: [Releases](https://github.com/White8818/Sony-PMCA-RE/releases)).
 
 > The current prebuilt app is **x86_64 only** (Intel Macs). On Apple Silicon it runs under Rosetta 2 after installing it (`softwareupdate --install-rosetta --agree-to-license`). A native arm64 build can be produced by rebuilding on an Apple Silicon Mac.
 
 ## Download & install (macOS)
 
-1. Download [Sony-PMCA-Helper-v0.22.dmg](https://github.com/White8818/Sony-PMCA-RE/releases/download/v0.22/Sony-PMCA-Helper-v0.22.dmg) (~20 MB, x86_64) — or pick it from [Releases](https://github.com/White8818/Sony-PMCA-RE/releases).
+1. Download [Sony-PMCA-Helper-v0.24.dmg](https://github.com/White8818/Sony-PMCA-RE/releases/download/v0.24/Sony-PMCA-Helper-v0.24.dmg) (~20 MB, x86_64) — or pick it from [Releases](https://github.com/White8818/Sony-PMCA-RE/releases).
 2. Open the DMG and drag `索尼 PMCA 助手.app` into `Applications`.
 3. If Gatekeeper blocks the first launch, right-click → **Open**, or run:
 
@@ -48,9 +48,9 @@ Requirements: Python 3.11+ with Tk 8.6/9.x (the system `/usr/bin/python3` has no
 # run from the repository root
 pip install -r requirements.txt
 
-PMCA_VERSION=0.22 \
+PMCA_VERSION=0.24 \
 PMCA_APP_NAME="索尼 PMCA 助手" \
-PMCA_DMG_NAME="索尼 PMCA 助手-v0.22" \
+PMCA_DMG_NAME="索尼 PMCA 助手-v0.24" \
 PMCA_LIBUSB=/path/to/libusb-1.0.0.dylib \
 python -OO -m PyInstaller --noconfirm --clean pmca-gui.spec
 ```
