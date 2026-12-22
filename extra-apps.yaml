@@ -34,3 +34,15 @@ release:
   repo: PMCA-HDMICam
   # 只取正式版本标签 v*
   tag_prefix: v
+---
+package: com.obsidium.focusbracket
+name: 对焦包围
+author: obs1dium / White8818（汉化）
+desc: 索尼相机对焦包围（焦点堆叠）拍摄：依次设定最近 / 最远对焦点与拍摄张数后自动连拍（简体中文汉化版）
+homepage: https://github.com/White8818/FocusBracket
+release:
+  type: github
+  user: White8818
+  repo: FocusBracket
+  # 汉化版发布标签 v*（覆盖在线列表里指向 obs1dium 原版的条目）
+  tag_prefix: v

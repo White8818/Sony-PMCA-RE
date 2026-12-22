@@ -11,7 +11,7 @@ A macOS fork of [Sony-PMCA-RE](https://github.com/ma1co/Sony-PMCA-RE) — a desk
 - **macOS 15 (Sequoia) crash fixed** — the original v0.18 bundle crashed at launch (`TkpInit` → `Tcl_Panic` → `SIGABRT`) because it loaded the legacy system Tk 8.5.9. This fork is rebuilt with Python 3.14 + Tk 9.0 on macOS 15.
 - **Full Simplified Chinese localization** — tabs, buttons, tweaks list, file dialogs and log messages are translated.
 - **New name and icon** — the app is named「索尼 PMCA 助手」, with a custom camera + USB-C transfer icon.
-- **Extra app-list entries (v0.20)** — `extra-apps.yaml` ships inside the app and is merged into the online list. It adds **Recipe Lab** (`com.voxivoid.recipelab`) and, since v0.21, **HDMI 监视器** (`com.github.dired.pmcahdmicam`, the clean-HDMI-output app from `White8818/PMCA-HDMICam`), both pinned to stable `v*` releases so test builds are skipped.
+- **Extra app-list entries (v0.20)** — `extra-apps.yaml` ships inside the app and is merged into the online list, overriding same-package entries from the upstream list. It adds **Recipe Lab** (`com.voxivoid.recipelab`), and points the three localized apps to their `White8818` forks: **HDMI 监视器** (`com.github.dired.pmcahdmicam`), **解锁设置** (`com.github.ma1co.openmemories.tweak`) and, since v0.24, **对焦包围** (`com.obsidium.focusbracket`), all pinned to stable `v*` releases so test builds are skipped.
 - **App-list cleanup (v0.21)** — the original **PMCADemo** demo app (`com.github.ma1co.pmcademo.app`) is removed from the list via `config.excludedAppPackages`; Chinese GitHub release names are now decoded as UTF-8 instead of being garbled by latin1.
 - **Chinese suffix in the app list (v0.22)** — apps with English names are shown as `Name（中文名）`, e.g. `OpenMemories: Tweak（设置增强）`, via `config.appChineseNames`; names that are already Chinese (`HDMI 监视器`) are left unchanged.
 - **Bundled libusb 1.0.27** — no need to install libusb separately for MTP / app installation / tweak mode.
@@ -67,7 +67,7 @@ The DMG is written to the PyInstaller `dist/` directory.
 | `pmca/platform/tweaks.py`, `pmca/platform/__init__.py` | Chinese tweak names and status strings |
 | `pmca/usb/driver/generic/libusb.py` | Skip `detach_kernel_driver()` on macOS (fixes `Access denied`); prefer the bundled `libusb-1.0.0.dylib` in frozen builds |
 | `pmca/commands/usb.py` | Clearer wording for the missing Sony kext (MSC-only) message |
-| `extra-apps.yaml`, `config.py`, `pmca/commands/usb.py` | Bundled extra app list, merged into the online list (adds Recipe Lab and HDMI 监视器); hides PMCADemo via `excludedAppPackages` |
+| `extra-apps.yaml`, `config.py`, `pmca/commands/usb.py` | Bundled extra app list, merged into the online list (adds Recipe Lab and points 解锁设置 / HDMI 监视器 / 对焦包围 to the `White8818` forks); hides PMCADemo via `excludedAppPackages`; appends `（中文名）` suffixes |
 | `pmca/appstore/__init__.py` | Optional `tag` / `tag_prefix` filters when resolving a GitHub release |
 | `pmca/appstore/github.py` | 403/429 mapped to a readable `GithubRateLimitError`; token from `PMCA_GITHUB_TOKEN` / `GITHUB_TOKEN` / `~/.pmca-github-token` |
 | `pmca/marketserver/server.py` | Fixes the tlslite deprecation-wrapper crash in frozen builds (`Communication error 201`) |

@@ -12,14 +12,13 @@ excludedAppPackages = (
  'com.github.ma1co.pmcademo.app',
 )
 # Chinese display names appended to app names in the GUI list as "Name（中文名）".
-# Apps whose name is already Chinese (e.g. HDMI 监视器, 解锁设置) are not listed
-# here and keep their name unchanged.
+# Apps whose name is already Chinese (e.g. HDMI 监视器, 解锁设置, 对焦包围) are not
+# listed here and keep their name unchanged.
 appChineseNames = {
  'com.github.ma1co.openmemories.appstore': '应用商店',
  'org.bostwickenator.dofmath': '景深计算',
  'org.bostwickenator.googlephotos': '谷歌相册上传',
  'org.bostwickenator.ftpuploader': 'FTP 上传',
- 'com.obsidium.focusbracket': '对焦包围',
  'com.obsidium.bettermanual': '手动拍摄增强',
  'com.jonasjuffinger.timelapse': '延时摄影',
  'com.github.LubikR.synologyuploader': '群晖上传',

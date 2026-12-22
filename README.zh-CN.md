@@ -6,7 +6,7 @@
 
 基于 [Sony-PMCA-RE](https://github.com/ma1co/Sony-PMCA-RE) 的 macOS 分支版本 —— 一个通过 USB 连接索尼相机的桌面图形工具：安装 PlayMemories Camera Apps（PMCA）应用、解锁相机隐藏设置、更新固件、读取相机信息。
 
-## 本分支的改动（v0.23）
+## 本分支的改动（v0.24）
 
 - **修复 macOS 15（Sequoia）启动崩溃** —— 上游 v0.18 打包版启动时加载旧版系统 Tk 8.5.9，初始化阶段就会触发 `TkpInit` → `Tcl_Panic` → `SIGABRT`。本分支改用 Python 3.14 + Tk 9.0 在 macOS 15 上重新构建。
 - **完整简体中文汉化** —— 标签页、按钮、功能增强项、文件选择框和日志提示均已翻译为中文。
@@ -15,6 +15,7 @@
 - **应用列表更新（v0.21）** —— 新增 **HDMI 监视器**（`com.github.dired.pmcahdmicam`，来自 `White8818/PMCA-HDMICam` 的 `v0.3` 正式版，索尼相机干净 HDMI 输出），并从列表中**移除原版 PMCADemo 演示应用**（`com.github.ma1co.pmcademo.app`，由 `config.excludedAppPackages` 统一过滤）。同时修复 GitHub API 返回的中文 Release 名称乱码（原本按 latin1 解码 UTF-8 字节）。
 - **应用列表中文后缀（v0.22）** —— 英文名的应用在列表中显示为「原名（中文名）」，如 `TimeLapse（延时摄影）`，对照表在 `config.appChineseNames`；本身就是中文名的「HDMI 监视器」「解锁设置」保持不变。
 - **解锁设置指向汉化项目（v0.23）** —— `extra-apps.yaml` 现在**覆盖**在线列表中的同名条目（以前 `setdefault` 只补缺）：`com.github.ma1co.openmemories.tweak` 改为「解锁设置」，从 `White8818/OpenMemories-Tweak` 的 `v*` Release 下载（当前 `v0.11-zh`，`OpenMemories-Tweak-v0.11-zh.apk`），不再指向 ma1co 原版。
+- **对焦包围指向汉化项目（v0.24）** —— `com.obsidium.focusbracket` 改为「对焦包围」，从 `White8818/FocusBracket` 的 `v*` Release 下载（当前 `v1.5`，`FocusBracket-v1.5.apk`），不再指向 obs1dium 原版；`config.appChineseNames` 同步移除该条目（应用名本身已是中文）。至此列表里的三个汉化项目（解锁设置、HDMI 监视器、对焦包围）都指向 `White8818` 的汉化仓库。
 - **内置 libusb 1.0.27** —— MTP / 应用安装 / 功能增强等 USB 功能开箱可用，无需单独安装 libusb。
 - **修复 macOS 下无法访问相机（v0.20）** —— 打开设备时调用的 `detach_kernel_driver()` 在 libusb 的 darwin 后端上会返回 `LIBUSB_ERROR_ACCESS`（`[Errno 13] Access denied`），导致「获取相机信息」和安装应用全部失败。macOS 本来就没有需要卸载的内核驱动，现已在该平台跳过这一步，相机信息读取与应用安装恢复正常。
 - **单进程打包（v0.20）** —— 旧版用 PyInstaller *onefile* 模式，每次启动都要把约 350 个文件解压到临时目录，并跑一个 bootloader 父进程 + GUI 子进程，导致 Dock 图标闪两下、窗口要等一秒多才出现。现已改为 *onedir* 模式：只有一个进程、不再解压临时文件、窗口瞬时打开，也不会在 `/var/folders` 里留下 `_MEIxxxx` 垃圾目录。
@@ -67,7 +68,7 @@ python -OO -m PyInstaller --noconfirm --clean pmca-gui.spec
 | `pmca/platform/tweaks.py`、`pmca/platform/__init__.py` | 功能增强项名称与状态文字汉化 |
 | `pmca/usb/driver/generic/libusb.py` | macOS 下跳过 `detach_kernel_driver()`（修复 `Access denied`）；打包运行时优先加载内置的 `libusb-1.0.0.dylib` |
 | `pmca/commands/usb.py` | 「未安装原生驱动」提示改为更准确的说明（仅旧版大容量存储组件需要） |
-| `extra-apps.yaml`、`config.py`、`pmca/commands/usb.py` | 内置附加应用列表并合并进在线列表（Recipe Lab、HDMI 监视器）；按 `excludedAppPackages` 移除列表中的 PMCADemo；英文应用名追加 `（中文名）` 后缀 |
+| `extra-apps.yaml`、`config.py`、`pmca/commands/usb.py` | 内置附加应用列表并合并进在线列表（Recipe Lab、HDMI 监视器、解锁设置、对焦包围）；按 `excludedAppPackages` 移除列表中的 PMCADemo；英文应用名追加 `（中文名）` 后缀 |
 | `pmca/appstore/__init__.py` | 解析 GitHub release 时支持可选的 `tag` / `tag_prefix` 过滤 |
 | `pmca/appstore/github.py` | 403/429 转为中文提示 `GithubRateLimitError`；支持 `PMCA_GITHUB_TOKEN` / `GITHUB_TOKEN` / `~/.pmca-github-token` 提供令牌；JSON 按 UTF-8 解码，修复中文 Release 名称乱码 |
 | `pmca/marketserver/server.py` | 修复冻结打包后 tlslite 弃用包装器崩溃（上传应用报 `Communication error 201`） |
